@@ -1,0 +1,196 @@
+<?php
+// File: trungthu_heart_slow.php
+?>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>🌕 Trung Thu Lung Linh ❤</title>
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at center, #0a0a28, #000);
+    overflow: hidden;
+    color: white;
+    font-family: "Arial", sans-serif;
+  }
+
+  h1 {
+    position: absolute;
+    top: 40px;
+    width: 100%;
+    text-align: center;
+    font-size: 42px;
+    color: #fff;
+    text-shadow: 0 0 10px #ff4081, 0 0 20px #ff4081, 0 0 40px #ff80c0;
+    animation: glow 2s infinite alternate;
+  }
+
+  @keyframes glow {
+    from { text-shadow: 0 0 10px #ff4081, 0 0 20px #ff4081; }
+    to   { text-shadow: 0 0 20px #ff80c0, 0 0 40px #ff80c0; }
+  }
+
+  .moon {
+    position: absolute;
+    top: 50px;
+    right: 80px;
+    width: 120px;
+    height: 120px;
+    background: #fffacd;
+    border-radius: 50%;
+    box-shadow: 0 0 30px 15px rgba(255,255,200,0.5);
+  }
+
+  .lantern {
+    position: absolute;
+    width: 40px;
+    height: 60px;
+    background: #ff6f61;
+    border-radius: 20px;
+    top: 150px;
+    animation: swing 3s infinite ease-in-out;
+    box-shadow: 0 0 10px 2px rgba(255,100,80,0.8);
+  }
+
+  .lantern::before {
+    content: "";
+    position: absolute;
+    top: -20px;
+    left: 50%;
+    width: 2px;
+    height: 20px;
+    background: #fff;
+    transform: translateX(-50%);
+  }
+
+  @keyframes swing {
+    0% { transform: rotate(4deg); }
+    50% { transform: rotate(-4deg); }
+    100% { transform: rotate(4deg); }
+  }
+
+  canvas {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+</style>
+</head>
+<body>
+  <h1>🌕 Hồng Anh Trung Thu Vui Vẻ Nhé ❤ 🌕</h1>
+  <div class="moon"></div>
+  <div class="lantern" style="left: 100px;"></div>
+  <div class="lantern" style="left: 200px;"></div>
+  <div class="lantern" style="left: 300px;"></div>
+  <div class="lantern" style="left: 400px;"></div>
+
+  <canvas id="heartCanvas" width="700" height="700"></canvas>
+
+  <script>
+    const canvas = document.getElementById("heartCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const rings = [];
+    const borderParticles = [];
+
+    function heartFunction(t) {
+      let x = 16 * Math.pow(Math.sin(t), 3);
+      let y = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
+      return { x, y };
+    }
+
+    // Hạt viền trái tim
+    const totalBorder = 400;
+    for (let i = 0; i < totalBorder; i++) {
+      let t = (i / totalBorder) * Math.PI * 2;
+      borderParticles.push({
+        t,
+        size: Math.random() * 2 + 1,
+        speed: 0.003 + Math.random() * 0.002 // 🐢 Giảm tốc độ hạt tim
+      });
+    }
+
+    // 10 vòng tròn nghiêng
+    for (let j = 0; j < 10; j++) {
+      let ring = [];
+      for (let i = 0; i < 100; i++) {
+        let angle = (i / 100) * Math.PI * 2;
+        ring.push({
+          angle,
+          radius: 100 + j * 30,
+          size: Math.random() * 3 + 1.5,
+          speed: (j % 2 === 0 ? 1 : -1) * (0.0015 + Math.random() * 0.002) // 🐢 Chậm hơn nhiều
+        });
+      }
+      rings.push(ring);
+    }
+
+    let time = 0;
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      time += 0.02;
+
+      // Hạt viền tim (màu hồng)
+      borderParticles.forEach(p => {
+        p.t += p.speed;
+        if (p.t > Math.PI * 2) p.t -= Math.PI * 2;
+        const {x, y} = heartFunction(p.t);
+        const drawX = canvas.width/2 + x * 11;
+        const drawY = canvas.height/2 + y * 11;
+        ctx.beginPath();
+        ctx.arc(drawX, drawY, p.size, 0, Math.PI*2);
+        ctx.fillStyle = `rgba(255, 105, 180, 0.9)`;
+        ctx.fill();
+      });
+
+      // Vẽ vòng tròn nghiêng (màu hồng tím)
+      const tilt = 0.55;
+      rings.forEach((ring, index) => {
+        ring.forEach(r => {
+          r.angle += r.speed;
+          let x = canvas.width/2 + Math.cos(r.angle) * r.radius;
+          let y = canvas.height/2 + 180 + Math.sin(r.angle) * r.radius * tilt;
+          ctx.beginPath();
+          ctx.arc(x, y, r.size, 0, Math.PI*2);
+          ctx.fillStyle = `hsla(${330 + (index * 3) % 20}, 80%, 70%, 0.8)`;
+          ctx.fill();
+        });
+      });
+
+      requestAnimationFrame(draw);
+    }
+    draw();
+
+    // Sao băng chạy chậm
+    function createStar() {
+      const star = document.createElement("div");
+      star.style.position = "absolute";
+      star.style.top = Math.random() * window.innerHeight + "px";
+      star.style.left = window.innerWidth + "px";
+      star.style.width = "2px";
+      star.style.height = "2px";
+      star.style.background = "white";
+      star.style.opacity = Math.random();
+      document.body.appendChild(star);
+
+      let speed = 1 + Math.random() * 2; // 🐢 chậm hơn
+      function move() {
+        let left = parseFloat(star.style.left);
+        if (left < -10) star.remove();
+        else {
+          star.style.left = left - speed + "px";
+          requestAnimationFrame(move);
+        }
+      }
+      move();
+    }
+    setInterval(createStar, 600);
+  </script>
+</body>
+</html>
